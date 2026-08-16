@@ -1,0 +1,11 @@
+node_modules/
+.next/
+out/
+.DS_Store
+*.log
+.env
+.env.local
+.vercel
+
+# Full-resolution originals. The site ships the derived WebP in public/.
+assets-source/
