@@ -66,10 +66,37 @@ page is fully readable with JavaScript disabled, and `prefers-reduced-motion` di
 
 ## Checks
 
-The site was verified with Playwright against the running app:
+```bash
+npm run typecheck
+npm run build
+npm run verify        # needs: npx playwright install chromium
+```
 
-- Accessibility: one `h1` per page, no heading-level jumps, every image has alt text, every
-  control has an accessible name, visible focus throughout, logical tab order.
-- Responsive: 390, 834 and 1512 wide with no horizontal overflow.
-- Functional: mobile menu opens, closes on Escape, and navigates. Every internal link resolves.
-- Degradation: all content present with JavaScript disabled and under reduced motion.
+`scripts/verify.mjs` serves `out/` and drives it in Chromium, asserting the things that have
+actually broken on this project before:
+
+- **Soft navigation.** Content stuck invisible after a client-side route change. This one shipped
+  once: the reveal observer mounted in the persistent root layout and never re-armed, so every
+  page reached by clicking a link rendered blank. Testing only with fresh page loads missed it.
+- **Accessibility.** One `h1` per page, no heading-level jumps, alt text on every image, an
+  accessible name on every control, correct `lang`.
+- **Responsive.** No horizontal overflow at 390, 834 and 1512.
+- **Links.** Every internal href resolves in the static export.
+- **Mobile menu.** Opens, closes on Escape, and navigates.
+- **Degradation.** All content present with JavaScript disabled and under `prefers-reduced-motion`.
+- **House style.** No em dashes or emoji in rendered copy.
+
+## CI and deployment
+
+`.github/workflows/ci.yml` runs typecheck, build and verify on every push and pull request.
+
+`.github/workflows/deploy.yml` deploys to Vercel production, but only after CI succeeds. It is
+opt-in: enable it *instead of* Vercel's Git integration, not alongside it, or every commit
+deploys twice. It needs `VERCEL_TOKEN`, `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` as repository
+secrets.
+
+The site is a static export, so `out/` is a plain folder of HTML that any static host will serve.
+
+**Vercel configuration:** keep the Next.js framework preset and leave *Output Directory* at its
+default. Overriding it to `out` makes Vercel look for `routes-manifest.json` there and the deploy
+fails. The alternative valid setup is preset "Other" with output `out`. Do not mix the two.
