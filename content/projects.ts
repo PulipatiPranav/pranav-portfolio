@@ -579,6 +579,15 @@ export const projects: Project[] = [
         ],
       },
       {
+        kind: 'shot',
+        src: '/assets/reconciliation/audit-headline.webp',
+        alt: 'The reconciliation audit report header, showing 99.5% fully reconciled on 219 of 220 payments with a 95% confidence interval of 97 to 100%, bank precision 100%, invoice precision 99.5%, and one false match, above a table of every matching rule with its edges asserted, edges correct and precision.',
+        caption:
+          'The audit report the run writes. It carries the corpus hash and the commit that produced it, and the rule table is ordered so a rule that fires often and is wrong cannot hide in an average.',
+        width: 1700,
+        height: 578,
+      },
+      {
         kind: 'prose',
         heading: 'Measuring the thing that actually hurts',
         body: [
@@ -616,6 +625,15 @@ export const projects: Project[] = [
           'The results section of the README is written by the evaluation run, not typed. A separate check fails the build when the committed numbers no longer match what the code produces, so the document cannot drift away from the thing it describes.',
           'Alongside it, a self-contained HTML page renders every asserted match with its inputs, the layer and rule that made the call, the confidence, and the reasoning in plain English, for example that a narration carries a truncated prefix of the full UTR. In evaluation mode it checks each row against ground truth and labels it, because a demo that shows matches without showing which ones are wrong is asking to be taken on trust. CSS and JavaScript are inlined and nothing is fetched, so it opens from a filesystem and survives being emailed.',
         ],
+      },
+      {
+        kind: 'shot',
+        src: '/assets/reconciliation/audit-wrong-match.webp',
+        alt: 'An expanded row from the audit report showing a payment matched to an invoice, labelled wrong, with a ground truth column reading "expected no counterpart at all", the rule and confidence that produced it, and the three pieces of evidence the rule relied on.',
+        caption:
+          'The one false match on held-out, expanded. The rule found a single invoice for the right amount inside the fourteen-day window, which was reasonable and still wrong: that payment had no counterpart at all. The report labels it rather than burying it, which is the point of rendering ground truth at all.',
+        width: 1700,
+        height: 556,
       },
     ],
     limitations: [
