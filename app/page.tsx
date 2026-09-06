@@ -4,7 +4,7 @@ import { projects } from '@/content/projects';
 import { site, archive, about } from '@/content/site';
 import { Pipeline, SectionHeading } from '@/components/blocks';
 
-const [agent, joy, intelli] = projects;
+const [agent, joy, intelli, recon] = projects;
 
 /* ========================================================================== */
 /* Hero: identity, then straight into the work.                               */
@@ -14,6 +14,7 @@ const index = [
   { n: '01', p: agent, line: 'Teaching a model to reason before it patches' },
   { n: '02', p: joy, line: 'Literacy games for dyslexic children, in a live pilot' },
   { n: '03', p: intelli, line: 'Finding defects when the defects are the rare case' },
+  { n: '04', p: recon, line: 'Reconciling books that disagree for good reasons' },
 ];
 
 function Hero() {
@@ -49,7 +50,7 @@ function Hero() {
               data-reveal
               style={{ '--reveal-delay': '200ms' } as React.CSSProperties}
             >
-              The three I care about most are below.
+              The four I care about most are below.
             </p>
           </div>
         </div>
@@ -390,6 +391,62 @@ function ChapterThree() {
 }
 
 /* ========================================================================== */
+/* 04 — back to ink. Measured work, and the audit trail is a terminal artefact. */
+/* ========================================================================== */
+
+function ChapterFour() {
+  return (
+    <article data-ground="ink" className="py-24 sm:py-32">
+      <div className="shell">
+        <ChapterHead
+          numeral={recon.index}
+          name={recon.name}
+          slug={recon.slug}
+          tagline={recon.tagline}
+          meta={[
+            { k: 'Context', v: 'Razorpay AI Buildathon, Track 04' },
+            { k: 'Year', v: '2026' },
+            { k: 'Source', v: 'Public, reproducible with make eval' },
+          ]}
+        />
+
+        <div className="mt-20 grid gap-x-12 gap-y-12 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <p className="t-body" data-reveal>
+              {recon.summary}
+            </p>
+            <p className="t-body mt-5" data-reveal>
+              The brief&rsquo;s own baseline scores zero on the bank leg, structurally, because one
+              credit covers up to sixty payments. So I report a stronger baseline as the number to
+              beat instead. Beating a strawman proves nothing.
+            </p>
+            <div className="mt-10" data-reveal>
+              <ReadCase slug={recon.slug} name={recon.name} />
+            </div>
+          </div>
+
+          <div className="lg:col-span-6 lg:col-start-7">
+            <p className="t-label mb-1">Each layer only sees what the last one could not place</p>
+            <Pipeline
+              steps={[
+                { name: 'Exact', detail: 'UTR and order id joins, per settlement batch' },
+                { name: 'Fuzzy', detail: 'Nine rules, tolerances measured on dev' },
+                { name: 'Model', detail: 'The residue only, and declining is a valid answer' },
+                { name: 'Evidence', detail: 'Every link carries its rule and reasoning' },
+              ]}
+            />
+          </div>
+        </div>
+
+        <div className="mt-20">
+          <ChapterFacts facts={recon.facts} />
+        </div>
+      </div>
+    </article>
+  );
+}
+
+/* ========================================================================== */
 /* Archive preview                                                            */
 /* ========================================================================== */
 
@@ -600,6 +657,7 @@ export default function Home() {
         <ChapterOne />
         <ChapterTwo />
         <ChapterThree />
+        <ChapterFour />
       </div>
       <ArchivePreview />
       <About />

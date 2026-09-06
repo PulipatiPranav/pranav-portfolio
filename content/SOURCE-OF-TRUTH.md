@@ -234,6 +234,50 @@ is and is not production ready. That candour is characteristic and is reflected 
 
 ---
 
+## Reconciliation Agent
+
+Repo: github.com/PulipatiPranav/razorpay-reconciliation-agent. Public, not a fork.
+**16 of 16 commits are Pranav's.** Built 4 to 5 September 2026 for the Razorpay AI Buildathon,
+Track 04 (AI Finance Controller). No deployment; the audit report is a local HTML artefact.
+
+Every figure on the site comes from the README's **generated** results block, which `make eval`
+rewrites and `make eval-check` fails the build on if stale. Prose figures elsewhere in that README
+were not used, for the reason in the conflict note below.
+
+| Claim | Status |
+|---|---|
+| 600 payments, 380 dev and 220 held-out | VERIFIED, generated Corpus table |
+| Identifier-join baseline 46.8% fully reconciled on held-out | VERIFIED, generated table |
+| Layered matcher 99.5% on held-out, Wilson interval 97 to 100% | VERIFIED |
+| Bank precision and recall both 100% on held-out | VERIFIED |
+| Invoice precision 99.5%, recall 100% on held-out | VERIFIED |
+| One false match in 220 held-out payments | VERIFIED |
+| Every edge Layer 3 asserted on held-out was correct | VERIFIED, per-rule table (55 edges across four rule combinations, all 100%) |
+| Ablation: `narration_opaque` and `unexplained_deduction` each cost about 11 points, nothing else clears the noise floor | VERIFIED, ablation table, 8 seeds |
+| Three-layer matcher, nine Layer 2 rules, tolerances measured on dev | VERIFIED in prose and code |
+| Held-out guard test, config-hash manifest, frozen replayed transcript | VERIFIED, `tests/test_holdout_guard.py` |
+
+### CONFLICT — the README contradicts itself about Layer 3
+
+| Location | Says |
+|---|---|
+| Status line, Gemini paragraph, generated results and cost tables | Layer 3 **was** recorded live on `gemini-3.6-flash`, asserts edges, and appears in the per-rule table |
+| Limitations bullet | "Layer 3 has not been run live… **every figure above is Layers 1–2 only**" |
+
+The limitations bullet is **stale**, describing the state before the Gemini transcript was
+recorded. The generated block is authoritative and is what the site uses. **Pranav should delete
+or rewrite that bullet**, because a judge reading top to bottom hits a direct contradiction of the
+headline status.
+
+### Figures deliberately not used
+
+Two intro-prose numbers disagree with the generated tables and were omitted rather than repeated:
+"Layer 3 asserted 51 links" (the per-rule table sums to 55) and "the LLM declined 11 of 18 prompts"
+(the exception table records 6 `llm_declined` payments, a different unit). The defect-class count
+also appears as both 14 and 17 in different parts of the README, so no count is stated on the site.
+
+---
+
 ## Other archive entries
 
 | Project | Facts | Attribution |

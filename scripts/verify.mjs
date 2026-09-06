@@ -71,7 +71,14 @@ const fail = (msg) => failures.push(msg);
 const step = (name) => process.stdout.write(`  ${name.padEnd(52)}`);
 const done = (before) => console.log(failures.length === before ? 'ok' : 'FAILED');
 
-const ROUTES = ['/', '/work/agentdebuggerenv/', '/work/joyverse/', '/work/intelliinspect/', '/archive/'];
+const ROUTES = [
+  '/',
+  '/work/agentdebuggerenv/',
+  '/work/joyverse/',
+  '/work/intelliinspect/',
+  '/work/reconciliation-agent/',
+  '/archive/',
+];
 
 /** How many [data-reveal] elements currently inside the viewport are invisible. */
 const stuckInView = (page) =>

@@ -498,6 +498,134 @@ export const projects: Project[] = [
       'The hosted inference backend sleeps when idle, so a first request after a quiet period is slow.',
     ],
   },
+  /* ====================================================================== */
+  {
+    slug: 'reconciliation-agent',
+    index: '04',
+    name: 'Reconciliation Agent',
+    tagline:
+      'Three financial systems that disagree for good reasons, reconciled into matched sets with evidence, and an honest list of what could not be matched.',
+    years: '2026',
+    role: 'Solo',
+    context: 'Razorpay AI Buildathon, Track 04',
+    stack: ['Python', 'Decimal arithmetic', 'pydantic', 'Gemini', 'Claude', 'uv', 'Make'],
+    links: [
+      { label: 'Repository', href: 'https://github.com/PulipatiPranav/razorpay-reconciliation-agent' },
+    ],
+    summary:
+      'A gateway settlement report, a bank statement of bundled credits and an ERP invoice ledger never line up, and mostly not because anything is broken. This ties them together, shows its working for every link it asserts, and refuses to guess on the rest.',
+    problem: [
+      'One bank credit can cover sixty payments. Tax is withheld mid-flow, refunds land days later, and a payout due on a Friday arrives the following Wednesday because the RBI calendar says so. The three systems disagree for entirely legitimate reasons, which is why matching them on amount and date does not work.',
+      'The harder problem is not the matching. It is knowing whether your matcher is any good, because a reconciliation tool that confidently ties the wrong records together silently closes a real discrepancy, and looks identical to one that works.',
+    ],
+    facts: [
+      { value: '46.8%', label: 'the baseline worth beating, held-out', provenance: 'verified' },
+      { value: '99.5%', label: 'fully reconciled, held-out', provenance: 'verified' },
+      { value: '1', label: 'false match in 220 payments', provenance: 'verified' },
+      { value: '600', label: 'payments, 380 dev and 220 held-out', provenance: 'verified' },
+    ],
+    blocks: [
+      {
+        kind: 'prose',
+        heading: 'Picking a baseline that could actually beat me',
+        body: [
+          'The brief specifies an amount-and-date baseline. On the bank leg it scores zero, and not because I implemented it badly. One credit bundles between four and sixty payments, so no individual payment amount ever equals a credit. Exact amount matching cannot work there in principle.',
+          'Reporting that as the thing I beat would have been a strawman. So the number I hold myself to is an identifier join, matching UTR to the bank statement and order id to the gateway, which is what a competent finance person does first. On held-out data that scores 46.8%. Beating zero proves nothing. Beating 46.8% is a claim worth making.',
+        ],
+      },
+      {
+        kind: 'layers',
+        heading: 'Three layers, and the model only sees what is left',
+        note: 'Each layer passes its residue down. A rule that finds several candidates falls through rather than guessing, and a counterpart can only be claimed once on any layer.',
+        layers: [
+          {
+            order: '01',
+            name: 'Exact, deterministic',
+            detail:
+              'UTR and order id joins, resolved once per settlement batch and propagated to every payment in it. The bank leg is a batch-level question, and asking it sixty times invites the layers to disagree with themselves.',
+          },
+          {
+            order: '02',
+            name: 'Fuzzy, with measured tolerances',
+            detail:
+              'Nine rules in descending order of reliability, first unique candidate wins. Every tolerance came from measuring the dev split rather than guessing: invoice lag at the 99th percentile was 12 days, so the window is 14. The worst batch residual was 5 paise, so the tolerance is 10.',
+          },
+          {
+            order: '03',
+            name: 'A language model, on the residue only',
+            detail:
+              'What reaches it is a batch whose credit carries no usable reference and whose total does not tie. Declining is a first-class answer in the schema, its confidence is capped at 0.85 of whatever it claims so it can never outrank a measured rule, and an id outside the candidate list is treated as a decline rather than trusted.',
+          },
+        ],
+      },
+      {
+        kind: 'callout',
+        heading: 'The corpus was too easy, and that was my fault',
+        body: [
+          'On the first version of the data, layers one and two alone reached 98.7% and the model inherited a residue of a single record. That looked like success and was actually a data failure: every defect had an exact deterministic inverse, because I had written both the corruption and its cure.',
+          'I added three classes with no mechanical inverse, and correlated opaque narrations with unexplained deductions rather than sampling them independently, since both follow from a payout leaving the normal automated path. Modelled independently the genuinely hard case turned up about 4% of the time, too rare to measure anything with. The old corpus and its flattering scores are in git history rather than quietly overwritten.',
+        ],
+      },
+      {
+        kind: 'table',
+        heading: 'Held-out results',
+        note: '220 payments. Fully reconciled means both legs simultaneously correct, counting a correctly empty prediction on an unmatchable payment as correct. False matches are links asserted on payments that have no counterpart at all, which is the number that matters most and the one precision alone hides.',
+        columns: ['Matcher', 'Bank recall', 'Invoice precision', 'Fully reconciled', 'False matches'],
+        rows: [
+          ['amount + date', '0.0%', '86.7%', '0.0%', '0'],
+          ['amount only', '0.0%', '100.0%', '1.8%', '0'],
+          ['identifier join', '49.1%', '100.0%', '46.8%', '0'],
+          ['layered, with the model', '100.0%', '99.5%', '99.5%', '1'],
+        ],
+      },
+      {
+        kind: 'prose',
+        heading: 'Measuring the thing that actually hurts',
+        body: [
+          'Precision and recall are counted over edges rather than payments, because a split settlement legitimately maps one payment to two credits and payment-level scoring would force an all-or-nothing verdict on part of the corpus.',
+          'Hallucination gets its own row rather than being folded into precision. Confidently matching a payment that has no counterpart does not just cost a point, it closes a discrepancy that a human needed to see. On held-out, the layered matcher asserted one such link in 220 payments, and every edge the model itself asserted was correct.',
+          'Every rate carries a Wilson interval, because 220 payments is small enough that a bare point estimate would overstate what the evaluation supports.',
+        ],
+      },
+      {
+        kind: 'table',
+        heading: 'Which defects actually cost anything',
+        note: 'Each class is switched off in the generator, the corpus regenerated and the matcher re-run, paired per seed and averaged over eight seeds. A per-defect table without this is observational: batch-level defects attach to every payment in their batch, so classes co-occur constantly and correlation says almost nothing. Only two classes clear the noise floor.',
+        columns: ['Defect switched off', 'Delta (points)', 'Std. error', 'Beats noise'],
+        rows: [
+          ['narration_opaque', '+10.97', '2.22', 'yes'],
+          ['unexplained_deduction', '+10.97', '2.23', 'yes'],
+          ['chargeback_adjustment', '+2.95', '2.20', 'no'],
+          ['refund_full', '+2.12', '3.41', 'no'],
+          ['split_settlement', '−1.60', '2.50', 'no'],
+        ],
+      },
+      {
+        kind: 'prose',
+        heading: 'Not tuning on the held-out set, enforced rather than promised',
+        body: [
+          'A test fails the build if any module outside the evaluation harness references the held-out split by path or name, or if any matcher module touches the filesystem at all. The matching layers take parsed records and return values, which is also what makes them testable as pure functions.',
+          'Each split carries a manifest with its seed and a hash of the generator config, so tuning the generator against held-out results changes that hash visibly in git history.',
+          'The model transcript is recorded once, before any held-out score is read, and replayed on every run. Replay is keyed on a hash of the model and both prompts, so editing a prompt makes the transcript miss loudly instead of serving a stale answer.',
+        ],
+      },
+      {
+        kind: 'prose',
+        heading: 'Numbers that cannot go stale',
+        body: [
+          'The results section of the README is written by the evaluation run, not typed. A separate check fails the build when the committed numbers no longer match what the code produces, so the document cannot drift away from the thing it describes.',
+          'Alongside it, a self-contained HTML page renders every asserted match with its inputs, the layer and rule that made the call, the confidence, and the reasoning in plain English, for example that a narration carries a truncated prefix of the full UTR. In evaluation mode it checks each row against ground truth and labels it, because a demo that shows matches without showing which ones are wrong is asking to be taken on trust. CSS and JavaScript are inlined and nothing is fetched, so it opens from a filesystem and survives being emailed.',
+        ],
+      },
+    ],
+    limitations: [
+      'The data is synthetic. It is modelled on real settlement structure, but no real merchant book was used, and a generator I wrote cannot surprise me the way production data would.',
+      'Dev and held-out are one universe split two ways. They share customers and generator parameters, so the held-out score measures generalisation to unseen records, not to an unseen merchant.',
+      'Some defect rates were raised above realistic prevalence so they occur often enough to measure. Chargebacks went from 2% to 12% of batches. Prevalence was traded for measurability, deliberately.',
+      'The ablation perturbs the whole corpus rather than one defect, since switching a class off changes the random stream. Pairing per seed and averaging over eight seeds shrinks that to roughly two points of standard error, which is why only the two dominant classes clear it.',
+      'Tax is modelled as a column on the payment row. Real settlement reports surface it as a separate adjustment entry, which makes reconstructing gross from net slightly easier here than in reality.',
+    ],
+  },
 ];
 
 export const getProject = (slug: string) => projects.find((p) => p.slug === slug);
