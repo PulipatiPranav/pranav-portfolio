@@ -19,7 +19,7 @@ export type Block =
   | { kind: 'layers'; heading: string; note?: string; layers: { order: string; name: string; detail: string }[] }
   | { kind: 'callout'; heading: string; body: string[] }
   | { kind: 'code'; heading: string; note?: string; language: string; code: string }
-  | { kind: 'shot'; src: string; alt: string; caption: string; width?: number; height?: number }
+  | { kind: 'shot'; src: string; alt: string; caption: string; width?: number; height?: number; narrow?: boolean }
   | {
       kind: 'evidence';
       note?: string;
@@ -73,6 +73,7 @@ export const projects: Project[] = [
     links: [
       { label: 'Repository', href: 'https://github.com/PulipatiPranav/AgentDebuggerEnv' },
       { label: 'Training space', href: 'https://huggingface.co/spaces/agentDebugger/AgentDebugger-training-v3', note: 'Hugging Face' },
+      { label: 'Preprint', href: '/paper_preprint.pdf', note: 'PDF, 15 pages' },
     ],
     summary:
       'Ask a model to fix a bug and it will hand you something plausible. This environment refuses to run a fix unless the model first says what it thinks is broken, then scores what actually happened in a sandbox.',
@@ -231,15 +232,35 @@ export const projects: Project[] = [
         heading: 'What these numbers do not show',
         body: [
           'There is no train and held-out split. The trainer and the evaluator both draw from all 90 bugs, so the solve rate measures how well the policy fit the training set, not whether it learned to debug.',
-          'This is stated in the repository too, next to the results themselves. Fixing the split is a precondition for the experiments, not one of them.',
+          'This is stated in the repository too, next to the results themselves. Fixing the split was a precondition for the controlled study rather than part of it, and the study below reports held-out numbers instead.',
         ],
       },
       {
         kind: 'prose',
-        heading: 'Claims, stated so they can be falsified',
+        heading: 'We ran the experiment, and the answer was no',
         body: [
-          'The three ideas the environment rests on, that structured observation to hypothesis to action reasoning helps, that decomposing the reward helps, and that the curriculum prevents collapse, are claims rather than results.',
-          'I wrote the research plan that states each as a falsifiable hypothesis with a null, a metric and an acceptance criterion, then specifies the smallest experiment matrix that could actually test them. It also plans the scale-up to 7B, which has not been run. Writing down what would prove me wrong was more useful than another training run.',
+          'The environment rests on a claim: that paying a model for structured reasoning, on top of paying it for a fix that passes, produces a better debugger. I wrote the research plan that stated that as a falsifiable hypothesis with a null, a metric and an acceptance criterion. Then we ran it, and wrote up what came back.',
+          'Three reward configurations, sharing the same model, data, prompts, optimiser, curriculum and evaluation procedure. On 90 held-out bugs the seven-component dense reward solved 45.6%. A plain graded outcome reward with regression penalties solved 48.5%. A paired bootstrap puts the difference between them at −8.5 to +2.6 points, which is no evidence that the dense reward helps at all.',
+          'The part worth sitting with is that the dense reward did change the optimisation. It produced far fewer degenerate GRPO groups, the ones where every sampled fix scores the same and there is nothing to learn from. It simply did not convert that into a better policy. Reward resolution inside a group and the usefulness of the resulting gradient turn out to be two different things.',
+          'So the practical finding is the opposite of the design: if a code RL system already gets real executable feedback from a decent base model, show that the outcome reward is insufficient before you go and engineer reasoning rewards on top of it.',
+        ],
+      },
+      {
+        kind: 'shot',
+        src: '/assets/agentdebugger/paper-page1.webp',
+        alt: 'First page of the preprint titled "When More Reward Signal Does Not Help: A Controlled Study of Reward Decomposition for GRPO Debugging" by Shashaank Jain and Pranav Pulipati, showing the abstract and a link to the code, dataset, per-bug results and pre-registration.',
+        caption:
+          'The write-up, under review. Its title is the result. Code, dataset, per-bug results and the pre-registration are linked from the first page, which is the part that makes the negative result checkable rather than just asserted.',
+        width: 1200,
+        height: 1568,
+        narrow: true,
+      },
+      {
+        kind: 'callout',
+        heading: 'The bug that was bigger than the finding',
+        body: [
+          'While measuring all of this, an error in the evaluation harness dropped the observed free-form solve rate from 45.6% to 1.1%. That is a 44.5-point apparent difference, produced entirely by our own tooling, and far larger than any of the reward effects the study set out to measure.',
+          'It is in the paper because it is the most useful thing in it. A reward effect of a few points is invisible next to a harness that is quietly broken, and the only reason we could tell them apart is that the evaluation path was itself under test.',
         ],
       },
       {
@@ -269,7 +290,9 @@ export const projects: Project[] = [
       },
     ],
     limitations: [
-      'No held-out split in the published run, so its solve rate is a measure of fit rather than of generalisation.',
+      'The controlled study is narrow by construction: one model at 3B, one algorithm, a group size of two, single-function and single-turn bugs, and three seeds per arm. Large paired effects are detectable at that scale; effects of a few points are not.',
+      'The study tests one particular handcrafted dense reward. It does not show that dense rewards fail in general, only that this decomposition did not improve this task.',
+      'The earlier published run reported on this page has no held-out split, so its 80% is a measure of fit. The 45.6% and 48.5% figures from the study are the held-out ones.',
       'The environment operates on isolated functions, not multi-file repositories. Real bugs rarely present this cleanly, and this is the primary limit on real-world transfer.',
       'The sandbox is a workstation-grade defence. It safely runs the code a language model actually produces on a dev machine or CI box. It is not a substitute for a container or a VM when running deliberately adversarial code.',
       'The hard-task grader detects the race by stress testing, so it can demonstrate the presence of a lost update but never its absence in general.',

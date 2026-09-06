@@ -267,6 +267,7 @@ export function BlockRenderer({ block }: { block: Block }) {
           caption={block.caption}
           width={block.width}
           height={block.height}
+          narrow={block.narrow}
         />
       );
 

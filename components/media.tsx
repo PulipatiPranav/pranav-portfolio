@@ -12,6 +12,7 @@ export function Shot({
   width = 1440,
   height = 900,
   priority = false,
+  narrow = false,
 }: {
   src: string;
   alt: string;
@@ -19,20 +20,42 @@ export function Shot({
   width?: number;
   height?: number;
   priority?: boolean;
+  /** For tall portrait documents. Caps the plate and sets the caption beside it. */
+  narrow?: boolean;
 }) {
+  const plate = (
+    <div className="frame overflow-hidden bg-paper-raised">
+      <Image
+        src={src}
+        alt={alt}
+        width={width}
+        height={height}
+        priority={priority}
+        sizes={narrow ? '(max-width: 1024px) 70vw, 24rem' : '(max-width: 1024px) 100vw, 60vw'}
+        className="block h-auto w-full"
+      />
+    </div>
+  );
+
+  if (narrow) {
+    return (
+      <figure
+        className="mt-10 grid items-start gap-x-10 gap-y-5 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]"
+        data-reveal
+      >
+        {plate}
+        {caption && (
+          <figcaption className="t-meta max-w-[46ch] border-l border-rule pl-4 lg:pt-1">
+            {caption}
+          </figcaption>
+        )}
+      </figure>
+    );
+  }
+
   return (
     <figure className="mt-8" data-reveal>
-      <div className="frame overflow-hidden bg-paper-raised">
-        <Image
-          src={src}
-          alt={alt}
-          width={width}
-          height={height}
-          priority={priority}
-          sizes="(max-width: 1024px) 100vw, 60vw"
-          className="block h-auto w-full"
-        />
-      </div>
+      {plate}
       {caption && (
         <figcaption className="t-meta readable mt-3 border-l border-rule pl-4">{caption}</figcaption>
       )}

@@ -88,6 +88,36 @@ for any of the project's claims."
 Reward-curve PNGs in `docs/images/` are **Git LFS pointer files**, not images. Real curves need
 `git lfs pull` before they can be used on the site.
 
+### Preprint (added 2026-09-06)
+
+`public/paper_preprint.pdf`, 15 pages, LaTeX. **"When More Reward Signal Does Not Help: A
+Controlled Study of Reward Decomposition for GRPO Debugging"**, Shashaank Jain and Pranav Pulipati.
+Marked *Preprint. Under review.* Canonical code link on the title page is
+`github.com/shasshaank/AgentDebuggerEnv`, which confirms the collaborator's repo is upstream of
+Pranav's fork.
+
+| Claim | Status |
+|---|---|
+| Qwen2.5-Coder-3B-Instruct, GRPO + LoRA, 90 single-function Python bugs | VERIFIED, abstract |
+| Three reward arms R0 dense, R1 graded outcome, R2 dense minus reasoning components | VERIFIED |
+| Held-out solve rates: R0 45.6%, R1 48.5%, R2 48.5% | VERIFIED, abstract |
+| Paired bootstrap 95% interval for R0−R1 is [−8.5, +2.6] points | VERIFIED |
+| Nine RL runs pooled 9.7 points [1.0, 18.5] above the 37.8% zero-shot structured baseline | VERIFIED |
+| Dense reward produced fewer degenerate GRPO groups without improving solve rate | VERIFIED, conclusion |
+| QuixBugs transfer 39.5% to 44.4%, descriptive only, no external zero-shot baseline | VERIFIED |
+| Evaluation-harness error moved free-form solve rate 45.6% → 1.1%, a 44.5-point artefact | VERIFIED, conclusion |
+
+**This supersedes the site's earlier framing.** The page previously said the environment's three
+ideas were "claims rather than results" and that the experiment had not been run. It has now been
+run, and the answer is negative: there is no evidence the dense reasoning-targeted reward improves
+held-out debugging success. The case study was rewritten to report that, because linking a paper
+whose title is the result while implying the opposite would be the exact failure this document
+exists to prevent.
+
+The paper's own "What this study does NOT establish" list is respected on the site. No claim is made
+that dense shaping never helps, that outcome reward is universally sufficient, or that these 3B
+results transfer to frontier models.
+
 ---
 
 ## JoyVerse
